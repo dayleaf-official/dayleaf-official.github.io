@@ -1,7 +1,6 @@
 <!doctype html>
 <html lang="ko">
 <head>
-  <link rel="apple-touch-icon" href="apple-touch-icon.jpg">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
@@ -33,6 +32,8 @@ h2 small{font-size:13px;color:var(--q);font-weight:700}
 .btn{background:var(--g);color:#fff;font-weight:800;font-size:13.5px;border-radius:10px;padding:9px 13px;white-space:nowrap}
 .btn.l{background:#fff;color:var(--g);border:1.5px solid var(--g)}.btn.r{background:#fff;color:var(--b);border:1.5px solid var(--b)}
 .btn[disabled]{opacity:.4}
+a.btn{text-decoration:none;display:inline-block}
+@media (min-width:700px){body{background:#DCD6C6}.app{margin:20px auto;border-radius:22px;min-height:calc(100vh - 40px);box-shadow:0 0 0 1px #D3CCBA}.tabs{bottom:20px;border-radius:0 0 22px 22px}}
 input.tm,select,input.tx{border:1px solid #D8D2C2;border-radius:10px;padding:8px 10px;font-size:15px;font-weight:700;background:#FBFAF6;font-family:inherit;color:#24361A}
 input.tm{width:84px;text-align:center}
 .fix{padding:12px 0;border-top:1px solid #EFEBE0}.fix:first-child{border-top:0}
@@ -55,7 +56,7 @@ input.tm{width:84px;text-align:center}
 .tot{display:flex;justify-content:space-between;font-weight:800;font-size:14.5px;padding:11px 2px;border-top:2px solid var(--g);margin-top:2px}
 .note{font-size:11.5px;color:var(--b);font-weight:700;margin-top:3px}
 .tabs{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:480px;display:flex;background:#fff;border-top:1px solid var(--line);height:66px;padding-bottom:env(safe-area-inset-bottom);z-index:5}
-.tabs button{flex:1;font-size:11.5px;font-weight:700;color:#9A9584;padding-top:9px;position:relative}
+.tabs button{flex:1;font-size:11px;font-weight:700;color:#9A9584;padding-top:9px;position:relative}
 .tabs button i{display:block;font-style:normal;font-size:19px;margin-bottom:2px}
 .tabs .on{color:var(--g)}
 .tabs .bd{position:absolute;top:5px;left:54%;background:var(--b);color:#fff;font-size:10px;border-radius:10px;padding:0 5px;font-weight:800}
@@ -96,6 +97,7 @@ input.tm{width:84px;text-align:center}
     <button data-t="sched"><i>▦</i>스케줄</button>
     <button data-t="pay"><i>₩</i>정산</button>
     <button data-t="transfer"><i>⇄</i>이체</button>
+    <button data-t="contract"><i>✎</i>계약서</button>
   </nav>
   <div class="toast" id="toast"></div>
 </div>
@@ -155,7 +157,7 @@ function go(t) {
   tab = t;
   document.querySelectorAll('.tabs button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-t') === t); });
   loading();
-  ({ today: loadToday, issues: loadIssues, sched: loadSched, pay: loadPay, transfer: loadTransfer })[t]();
+  ({ today: loadToday, issues: loadIssues, sched: loadSched, pay: loadPay, transfer: loadTransfer, contract: loadContract })[t]();
   window.scrollTo(0, 0);
 }
 function badge(n) { var b = $('bd'); b.textContent = n; b.classList.toggle('hide', !n); }
@@ -306,7 +308,27 @@ function renderPay(r) {
   });
   h += '<div class="tot"><span>실지급 합계</span><span>' + won(r.total) + '원</span></div></div>';
   h += '<div style="display:flex;gap:8px"><button class="btn l" id="recalc" style="flex:1">다시 계산</button><button class="btn" id="totr" style="flex:1">이체 목록 보기 →</button></div>';
+  h += '<button class="btn l" id="mailb" style="width:100%;margin-top:10px">✉ 급여 내역 메일 보내기</button>';
+  h += '<div class="sheet hide" id="mailp"><b style="font-size:15px">' + mLabel(r.month) + ' 급여 내역 메일</b><div class="t" style="margin:4px 0 6px">받을 직원을 확인하고 보내기를 누르세요</div>';
+  r.rows.forEach(function (x, i) {
+    var can = !!x.email;
+    h += '<div class="row"><div style="min-width:0"><span class="nm">' + esc(x.name) + '</span> <span class="t">' + won(x.net) + '원</span>' +
+      '<div class="t" style="word-break:break-all">' + (can ? esc(x.email) : '<span style="color:var(--b)">메일 주소 없음 (시트 개인정보 탭 J열)</span>') + (x.sent ? ' · <b style="color:var(--s)">보냄 ' + esc(x.sent) + '</b>' : '') + '</div></div>' +
+      (can ? '<button class="chk' + (x.sent ? '' : ' y') + '" data-mi="' + i + '" aria-label="보내기 선택" aria-pressed="' + !x.sent + '"></button>' : '') + '</div>';
+  });
+  h += '<button class="btn" id="mailsend" style="width:100%;margin-top:10px">보내기</button></div>';
   $('view').innerHTML = h;
+  $('mailb').onclick = function () { $('mailp').classList.toggle('hide'); };
+  document.querySelectorAll('[data-mi]').forEach(function (b) { b.onclick = function () { var on = !b.classList.contains('y'); b.classList.toggle('y', on); b.setAttribute('aria-pressed', on); }; });
+  $('mailsend').onclick = function () {
+    var names = []; document.querySelectorAll('[data-mi].y').forEach(function (b) { names.push(r.rows[+b.getAttribute('data-mi')].name); });
+    if (!names.length) { toast('보낼 직원을 골라 주세요'); return; }
+    var again = names.filter(function (n) { return r.rows.filter(function (x) { return x.name === n; })[0].sent; });
+    if (!confirm(names.join(', ') + ' 님에게 ' + mLabel(r.month) + ' 급여 내역을 보낼까요?' + (again.length ? '\n(이미 보낸 적 있음: ' + again.join(', ') + ')' : ''))) return;
+    var b = this; b.disabled = true; b.textContent = '보내는 중…';
+    call({ a: 'adm_mail', month: r.month, names: names }).then(function (res) { toast(res.msg); if (res.ok) renderPay(res); else { b.disabled = false; b.textContent = '보내기'; } })
+      .catch(function (e) { b.disabled = false; b.textContent = '보내기'; if (e.message !== 'relogin') toast('연결이 불안정해요'); });
+  };
   $('mp').onclick = function () { loading(); loadPay(addMonth(r.month, -1)); };
   $('mn').onclick = function () { loading(); loadPay(addMonth(r.month, 1)); };
   $('recalc').onclick = function () { loading(); loadPay(r.month); };
@@ -359,6 +381,47 @@ function renderTransfer(r) {
           call({ a: 'adm_paid', month: r.month, name: x.name, done: x.done }).then(function (res) { toast(res.msg); renderTransfer(r); })
             .catch(function (e) { x.done = !x.done; b.classList.toggle('y', x.done); if (e.message !== 'relogin') toast('연결이 불안정해요'); });
         }
+      };
+    });
+  });
+}
+
+/* ⑥ 계약서 */
+function loadContract() { call({ a: 'adm_contracts' }).then(renderContract).catch(fail); }
+function savePdf(b64, title) {
+  var bin = atob(b64), arr = new Uint8Array(bin.length);
+  for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+  var url = URL.createObjectURL(new Blob([arr], { type: 'application/pdf' }));
+  var a = document.createElement('a'); a.href = url; a.download = title + '.pdf'; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
+}
+function renderContract(r) {
+  var h = '<h2>계약서</h2><div class="sub">누르면 구글 문서와 PDF가 만들어지고, PDF가 바로 내려받아져요</div><div class="card">';
+  if (!r.rows.length) h += '<div class="empty">직원이 없어요</div>';
+  r.rows.forEach(function (x, i) {
+    h += '<div class="fix" data-i="' + i + '"><div class="l1"><span><span class="nm">' + esc(x.name) + '</span> <span class="t">시급 ' + won(x.wage) + '원' + (x.start ? ' · 입사 ' + esc(x.start) : '') + '</span></span></div>';
+    if (x.missing.length) h += '<div class="note">비어 있는 칸: ' + esc(x.missing.join(', ')) + ' (계약서에 빈칸으로 나와요)</div>';
+    h += '<div class="t" style="margin-top:3px">' + (x.last ? '마지막 발급 ' + esc(x.last.at) + (x.last.by ? ' · ' + esc(x.last.by) : '') : '아직 발급 안 함') + '</div>';
+    h += '<div class="l2"><button class="btn" data-act="make">' + (x.last ? '다시 만들기' : '계약서 만들기') + '</button>';
+    if (x.last) h += '<button class="btn l" data-act="pdf">PDF 받기</button><a class="btn l" href="' + esc(x.last.doc) + '" target="_blank" rel="noopener">문서 열기</a>';
+    h += '</div></div>';
+  });
+  h += '</div><div class="t" style="padding:0 4px;line-height:1.6">계약서 문구는 시트의 "계약서 양식" 탭에서 바꿀 수 있어요.<br>"문서 열기"는 시트 주인 구글 계정으로 로그인돼 있을 때 열려요.</div>';
+  $('view').innerHTML = h;
+  document.querySelectorAll('#view .fix').forEach(function (el) {
+    var x = r.rows[+el.getAttribute('data-i')];
+    el.querySelectorAll('button').forEach(function (b) {
+      b.onclick = function () {
+        var act = b.getAttribute('data-act');
+        if (act === 'make' && x.missing.length && !confirm(x.missing.join(', ') + ' 칸이 비어 있어요. 그래도 만들까요?')) return;
+        b.disabled = true; var old = b.textContent; b.textContent = act === 'make' ? '만드는 중…' : '받는 중…';
+        call({ a: act === 'make' ? 'adm_contract_make' : 'adm_contract_pdf', name: x.name }).then(function (res) {
+          b.disabled = false; b.textContent = old;
+          if (!res.ok) { toast(res.msg); return; }
+          var m = res.made || res;
+          savePdf(m.pdf64, m.title);
+          if (res.made) { toast(res.msg); renderContract(res); } else toast('PDF를 받았어요');
+        }).catch(function (e) { b.disabled = false; b.textContent = old; if (e.message !== 'relogin') toast('연결이 불안정해요'); });
       };
     });
   });
