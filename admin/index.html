@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>DAY LEAF 관리자</title>
+<link rel="icon" href="../img/favicon.png">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--g:#2F4A1C;--s:#5E8A35;--iv:#F7F4EC;--line:#E3DDCD;--b:#A64A38;--q:#6B7560}
+html,body{background:#E9E4D6}
+body{font-family:Pretendard,-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;color:#24361A;letter-spacing:-0.02em;word-break:keep-all}
+.app{max-width:480px;margin:0 auto;min-height:100vh;background:var(--iv);padding:0 0 84px;position:relative}
+.top{display:flex;justify-content:space-between;align-items:center;padding:18px 16px 6px}
+.top img{height:22px}.top .me{display:flex;gap:6px;align-items:center}
+.chip{font-size:12px;font-weight:700;color:var(--q);background:#fff;border:1px solid var(--line);border-radius:20px;padding:5px 10px}
+button{font-family:inherit;border:0;cursor:pointer;background:none;color:inherit}
+.view{padding:4px 16px 0}
+h2{font-size:20px;font-weight:800;color:var(--g);margin:6px 2px 10px;display:flex;align-items:center;gap:8px}
+h2 small{font-size:13px;color:var(--q);font-weight:700}
+.sub{font-size:12.5px;color:var(--q);font-weight:600;margin:-6px 2px 12px}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:6px 14px;margin-bottom:12px}
+.kp{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.kp div{background:#fff;border:1px solid var(--line);border-radius:14px;padding:11px 6px;text-align:center}
+.kp b{display:block;font-size:24px;color:var(--g)}.kp small{font-size:11.5px;color:var(--q);font-weight:700}.kp .w b{color:var(--b)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:11px 0;border-top:1px solid #EFEBE0;font-size:14px}
+.row:first-child{border-top:0}
+.nm{font-weight:800}.t{color:var(--q);font-size:12.5px;font-weight:600}
+.pill{font-size:11.5px;font-weight:800;padding:4px 9px;border-radius:20px;white-space:nowrap}
+.ok{background:#EAF1DF;color:#3B6D11}.late{background:#FFF1D6;color:#9A5B00}.miss{background:#F6E6E1;color:var(--b)}.wait{background:#EFEDE6;color:var(--q)}
+.btn{background:var(--g);color:#fff;font-weight:800;font-size:13.5px;border-radius:10px;padding:9px 13px;white-space:nowrap}
+.btn.l{background:#fff;color:var(--g);border:1.5px solid var(--g)}.btn.r{background:#fff;color:var(--b);border:1.5px solid var(--b)}
+.btn[disabled]{opacity:.4}
+input.tm,select,input.tx{border:1px solid #D8D2C2;border-radius:10px;padding:8px 10px;font-size:15px;font-weight:700;background:#FBFAF6;font-family:inherit;color:#24361A}
+input.tm{width:84px;text-align:center}
+.fix{padding:12px 0;border-top:1px solid #EFEBE0}.fix:first-child{border-top:0}
+.l1{display:flex;justify-content:space-between;align-items:center;font-size:14px;gap:8px}
+.l2{display:flex;gap:8px;align-items:center;margin-top:9px;flex-wrap:wrap}
+.empty{text-align:center;color:var(--q);font-size:13.5px;padding:22px 0;font-weight:600}
+.log{font-size:12px;color:var(--q);line-height:1.7;padding:10px 0}
+.mnav{display:flex;align-items:center;gap:4px}.mnav button{font-size:18px;color:var(--q);padding:0 6px;font-weight:800}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.cal .h{font-weight:800;color:var(--q);font-size:11.5px;padding:4px 0}
+.cal .d{background:#fff;border:1px solid #EFEBE0;border-radius:9px;height:52px;padding-top:5px;font-weight:700;font-size:12.5px}
+.cal .d .dots{display:flex;gap:2px;justify-content:center;flex-wrap:wrap;margin:5px 3px 0}.cal .d .dots i{width:5px;height:5px;border-radius:50%}
+.cal .sel{border:2px solid var(--g)}.cal .off{color:#C9C3B3;background:#F3F0E8}.cal .td{background:#FFF8E1}
+.sheet{background:#fff;border:1px solid var(--line);border-radius:18px;padding:12px 14px;margin:12px 0}
+.edit{display:flex;gap:6px;align-items:center;margin-top:8px;flex-wrap:wrap}
+.money{font-size:15.5px;font-weight:800;color:var(--g);white-space:nowrap}
+.acct{font-size:13px;color:#444;font-weight:600;margin-top:3px}
+.chk{width:26px;height:26px;border-radius:7px;border:2px solid #B9B3A2;position:relative;flex:none;background:#fff}
+.chk.y{background:var(--g);border-color:var(--g)}.chk.y:after{content:'✓';color:#fff;position:absolute;left:5px;top:0;font-size:16px;font-weight:900}
+.tot{display:flex;justify-content:space-between;font-weight:800;font-size:14.5px;padding:11px 2px;border-top:2px solid var(--g);margin-top:2px}
+.note{font-size:11.5px;color:var(--b);font-weight:700;margin-top:3px}
+.tabs{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:480px;display:flex;background:#fff;border-top:1px solid var(--line);height:66px;padding-bottom:env(safe-area-inset-bottom);z-index:5}
+.tabs button{flex:1;font-size:11.5px;font-weight:700;color:#9A9584;padding-top:9px;position:relative}
+.tabs button i{display:block;font-style:normal;font-size:19px;margin-bottom:2px}
+.tabs .on{color:var(--g)}
+.tabs .bd{position:absolute;top:5px;left:54%;background:var(--b);color:#fff;font-size:10px;border-radius:10px;padding:0 5px;font-weight:800}
+.toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:#24361A;color:#fff;font-size:13.5px;font-weight:700;padding:10px 16px;border-radius:12px;opacity:0;transition:opacity .2s;z-index:9;pointer-events:none;max-width:90%}
+.toast.on{opacity:.95}
+.login{padding:60px 24px}.login h1{font-size:24px;color:var(--g);font-weight:800;margin:26px 0 6px}
+.login p{font-size:13.5px;color:var(--q);line-height:1.6}
+.login select,.login input{width:100%;height:52px;margin-top:12px;border:1px solid #D8D2C2;border-radius:14px;padding:0 16px;font-size:17px;background:#fff;font-family:inherit}
+.login .btn{width:100%;height:52px;margin-top:16px;font-size:16px;border-radius:14px}
+.err{color:var(--b);font-size:13.5px;font-weight:700;margin-top:12px;min-height:20px}
+.loading{text-align:center;color:var(--q);padding:30px 0;font-size:13.5px}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:r .7s linear infinite;vertical-align:-2px;margin-right:6px}
+@keyframes r{to{transform:rotate(360deg)}}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+<div class="app">
+  <div id="login" class="login hide">
+    <img src="../img/logo.png" alt="DAY LEAF" style="height:26px">
+    <h1>관리자</h1>
+    <p>처음 한 번 비밀번호를 넣으면 이 폰에서 바로 열려요.</p>
+    <select id="lname"><option value="">불러오는 중…</option></select>
+    <input id="lpw" type="password" placeholder="비밀번호" autocomplete="current-password">
+    <button class="btn" id="lbtn">들어가기</button>
+    <div class="err" id="lerr" aria-live="polite"></div>
+  </div>
+
+  <div id="main" class="hide">
+    <div class="top"><img src="../img/logo.png" alt="DAY LEAF">
+      <div class="me"><button class="chip" id="refresh">새로고침</button><button class="chip" id="who"></button></div></div>
+    <div class="view" id="view"></div>
+  </div>
+
+  <nav class="tabs hide" id="tabs">
+    <button data-t="today" class="on"><i>◉</i>오늘</button>
+    <button data-t="issues"><i>!</i>확인<span class="bd hide" id="bd"></span></button>
+    <button data-t="sched"><i>▦</i>스케줄</button>
+    <button data-t="pay"><i>₩</i>정산</button>
+    <button data-t="transfer"><i>⇄</i>이체</button>
+  </nav>
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+var API = 'https://script.google.com/macros/s/AKfycbz6U2vXGPCzv3TKGkyAcJbH2TbdjLnZuzEgx3tF4DtsCt54JmVdaBaJAlsVRd2tBpyJ/exec';
+var KEY = 'dayleaf_admin_token';
+var token = localStorage.getItem(KEY) || '';
+var tab = 'today', cache = {}, state = { schedMonth: '', selDate: '', payMonth: '', trMonth: '' };
+var $ = function (id) { return document.getElementById(id); };
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function won(n) { return Number(n || 0).toLocaleString('ko-KR'); }
+function toast(t) { var el = $('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(el._t); el._t = setTimeout(function () { el.classList.remove('on'); }, 1800); }
+function call(q) {
+  q.token = token;
+  return fetch(API, { method: 'POST', body: JSON.stringify(q) }).then(function (r) { return r.json(); }).then(function (r) {
+    if (!r.ok && r.relogin) { logout(); throw new Error('relogin'); }
+    return r;
+  });
+}
+function loading() { $('view').innerHTML = '<div class="loading"><span class="spin"></span>불러오는 중…</div>'; }
+function ym(d) { return d.slice(0, 7); }
+function addMonth(m, k) { var y = +m.slice(0, 4), mo = +m.slice(5, 7) - 1 + k; y += Math.floor(mo / 12); mo = ((mo % 12) + 12) % 12; return y + '-' + String(mo + 1).padStart(2, '0'); }
+function mLabel(m) { return m.slice(0, 4) + '년 ' + (+m.slice(5, 7)) + '월'; }
+function dLabel(d, dow) { return (+d.slice(5, 7)) + '/' + (+d.slice(8, 10)) + (dow ? '(' + dow + ')' : ''); }
+function nowMonth() { var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); }
+
+/* 로그인 */
+function showLogin() {
+  $('login').classList.remove('hide'); $('main').classList.add('hide'); $('tabs').classList.add('hide');
+  call({ a: 'adm_names' }).then(function (r) {
+    var s = $('lname'); s.innerHTML = '<option value="">이름 선택</option>';
+    (r.names || []).forEach(function (n) { var o = document.createElement('option'); o.value = n; o.textContent = n; s.appendChild(o); });
+  }).catch(function () { $('lerr').textContent = '서버에 연결하지 못했어요.'; });
+}
+$('lbtn').onclick = function () {
+  var name = $('lname').value, pw = $('lpw').value;
+  if (!name) { $('lerr').textContent = '이름을 골라 주세요.'; return; }
+  if (pw.length < 6) { $('lerr').textContent = '비밀번호는 6자리 이상이에요.'; return; }
+  $('lbtn').disabled = true; $('lerr').textContent = '';
+  call({ a: 'adm_login', name: name, pw: pw }).then(function (r) {
+    $('lbtn').disabled = false;
+    if (!r.ok) { $('lerr').textContent = r.msg; return; }
+    token = r.token; localStorage.setItem(KEY, token); $('lpw').value = ''; start();
+  }).catch(function () { $('lbtn').disabled = false; $('lerr').textContent = '연결이 불안정해요. 다시 눌러 주세요.'; });
+};
+function logout() { localStorage.removeItem(KEY); token = ''; showLogin(); }
+$('who').onclick = function () { if (confirm('로그아웃할까요?')) logout(); };
+$('refresh').onclick = function () { go(tab); };
+
+function start() {
+  $('login').classList.add('hide'); $('main').classList.remove('hide'); $('tabs').classList.remove('hide');
+  go('today');
+}
+document.querySelectorAll('.tabs button').forEach(function (b) { b.onclick = function () { go(b.getAttribute('data-t')); }; });
+function go(t) {
+  tab = t;
+  document.querySelectorAll('.tabs button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-t') === t); });
+  loading();
+  ({ today: loadToday, issues: loadIssues, sched: loadSched, pay: loadPay, transfer: loadTransfer })[t]();
+  window.scrollTo(0, 0);
+}
+function badge(n) { var b = $('bd'); b.textContent = n; b.classList.toggle('hide', !n); }
+function fail(e) { if (e && e.message === 'relogin') return; $('view').innerHTML = '<div class="empty">연결이 불안정해요. 새로고침을 눌러 주세요.</div>'; }
+
+/* ① 오늘 */
+function loadToday() {
+  call({ a: 'adm_today' }).then(function (r) {
+    $('who').textContent = r.who + ' 님';
+    badge(r.counts.issues);
+    var h = '<h2>오늘 현황</h2><div class="sub">' + (+r.today.slice(5, 7)) + '월 ' + (+r.today.slice(8, 10)) + '일 ' + r.dow + '요일 · ' + r.now + ' 기준</div>';
+    h += '<div class="kp"><div><b>' + r.counts.came + '</b><small>출근</small></div><div class="' + (r.counts.late ? 'w' : '') + '"><b>' + r.counts.late + '</b><small>지각</small></div><div class="' + (r.counts.issues ? 'w' : '') + '"><b>' + r.counts.issues + '</b><small>확인 필요</small></div></div>';
+    if (!r.rows.length) h += '<div class="card"><div class="empty">오늘은 근무 일정이 없어요</div></div>';
+    else {
+      h += '<div class="card">';
+      r.rows.forEach(function (x) {
+        var p;
+        if (x.state === 'done') p = '<span class="pill ' + (x.late ? 'late' : 'ok') + '">' + esc(x.in) + ' ~ ' + esc(x.out) + (x.late ? ' · 지각 ' + x.late + '분' : '') + '</span>';
+        else if (x.state === 'work') p = '<span class="pill ' + (x.late ? 'late' : 'ok') + '">' + esc(x.in) + (x.late ? ' 지각 ' + x.late + '분' : ' 근무 중') + '</span>';
+        else if (x.state === 'miss') p = '<span class="pill miss">' + (x.in ? '퇴근 누락' : '출근 누락') + '</span>';
+        else if (x.state === 'absent') p = '<span class="pill miss">미출근</span>';
+        else p = '<span class="pill wait">출근 전</span>';
+        h += '<div class="row"><div><span class="nm">' + esc(x.name) + '</span> <span class="t">' + (x.start ? esc(x.start) + '–' + esc(x.end) : '스케줄 없음') + '</span></div>' + p + '</div>';
+      });
+      h += '</div>';
+    }
+    $('view').innerHTML = h;
+  }).catch(fail);
+}
+
+/* ② 확인 필요 */
+var TYPE = { noout: ['퇴근 누락', 'miss'], noin: ['출근 누락', 'miss'], loc: ['위치 확인 필요', 'late'], none: ['출퇴근 기록 없음', 'wait'] };
+function loadIssues() {
+  call({ a: 'adm_issues' }).then(function (r) {
+    badge(r.items.length);
+    var h = '<h2>확인 필요 <small>' + r.items.length + '건</small></h2><div class="sub">저장하면 바로 승인되고 급여에 반영돼요</div><div class="card">';
+    if (!r.items.length) h += '<div class="empty">확인할 게 없어요 👍</div>';
+    r.items.forEach(function (x, i) {
+      var tp = TYPE[x.type];
+      h += '<div class="fix" data-i="' + i + '"><div class="l1"><span><span class="nm">' + esc(x.name) + '</span> · ' + dLabel(x.date, x.dow) + '</span><span class="pill ' + tp[1] + '">' + tp[0] + '</span></div>';
+      h += '<div class="t" style="margin-top:4px">' + (x.in || x.out ? '기록 ' + esc(x.in || '?') + ' ~ ' + esc(x.out || '?') + ' · ' : '') + '스케줄 ' + esc(x.sched || '없음') + (x.loc ? ' · ' + esc(x.loc) : '') + '</div><div class="l2">';
+      if (x.type === 'noout') h += '<span class="t">퇴근</span><input class="tm" data-f="out" value="' + esc(x.suggestOut) + '" inputmode="numeric" placeholder="20:00"><button class="btn" data-act="save">저장 + 승인</button>';
+      else if (x.type === 'noin') h += '<span class="t">출근</span><input class="tm" data-f="in" value="' + esc(x.suggestIn) + '" inputmode="numeric"><button class="btn" data-act="save">저장 + 승인</button>';
+      else if (x.type === 'loc') h += '<button class="btn" data-act="save">승인</button><button class="btn l" data-act="edit">시각 수정</button><span class="hide ed"><input class="tm" data-f="in" value="' + esc(x.in) + '"> ~ <input class="tm" data-f="out" value="' + esc(x.out) + '"></span>';
+      else h += '<input class="tm" data-f="in" value="' + esc(x.suggestIn) + '"> ~ <input class="tm" data-f="out" value="' + esc(x.suggestOut) + '"><button class="btn" data-act="save">기록 추가</button><button class="btn r" data-act="off">휴무였음</button>';
+      h += '</div></div>';
+    });
+    h += '</div>';
+    if (r.log.length) h += '<div class="card"><div class="log"><b style="color:var(--g)">최근 처리 기록</b><br>' + r.log.map(esc).join('<br>') + '</div></div>';
+    $('view').innerHTML = h;
+    document.querySelectorAll('.fix').forEach(function (el) {
+      var x = r.items[+el.getAttribute('data-i')];
+      el.querySelectorAll('button').forEach(function (b) {
+        b.onclick = function () {
+          var act = b.getAttribute('data-act');
+          if (act === 'edit') { el.querySelector('.ed').classList.remove('hide'); b.classList.add('hide'); return; }
+          var q = act === 'off' ? { a: 'adm_sched_edit', op: 'off', row: x.schRow, date: x.date, name: x.name }
+            : { a: 'adm_fix', type: x.type, row: x.row, date: x.date, name: x.name };
+          if (act === 'save') el.querySelectorAll('input').forEach(function (inp) { if (!inp.closest('.hide')) q[inp.getAttribute('data-f')] = inp.value.trim(); });
+          b.disabled = true;
+          call(q).then(function (res) { if (!res.ok) { b.disabled = false; toast(res.msg); return; } toast(res.msg || '저장했어요'); loadIssues(); })
+            .catch(function (e) { b.disabled = false; if (e.message !== 'relogin') toast('연결이 불안정해요'); });
+        };
+      });
+    });
+  }).catch(fail);
+}
+
+/* ③ 스케줄 */
+function loadSched(m) {
+  m = m || state.schedMonth || nowMonth(); state.schedMonth = m;
+  call({ a: 'adm_sched', month: m }).then(renderSched).catch(fail);
+}
+function renderSched(r) {
+  cache.sched = r; state.schedMonth = r.month;
+  if (!state.selDate || ym(state.selDate) !== r.month) state.selDate = ym(r.today) === r.month ? r.today : r.month + '-01';
+  var color = {}; r.emps.forEach(function (e) { color[e.name] = e.color; });
+  var h = '<h2><span>스케줄</span><span class="mnav"><button id="mp">‹</button><small>' + mLabel(r.month) + '</small><button id="mn">›</button></span></h2>';
+  h += '<div class="cal">' + ['월', '화', '수', '목', '금', '토', '일'].map(function (d, i) { return '<div class="h"' + (i === 6 ? ' style="color:var(--b)"' : '') + '>' + d + '</div>'; }).join('');
+  for (var i = 0; i < r.first; i++) h += '<div></div>';
+  for (var d = 1; d <= r.days; d++) {
+    var ds = r.month + '-' + String(d).padStart(2, '0'), dowi = (r.first + d - 1) % 7;
+    var its = r.items.filter(function (x) { return x.date === ds && x.start; });
+    var off = dowi === 6 || r.holidays[ds];
+    h += '<button class="d' + (off ? ' off' : '') + (ds === state.selDate ? ' sel' : '') + (ds === r.today ? ' td' : '') + '" data-d="' + ds + '">' + d + '<div class="dots">' + its.map(function (x) { return '<i style="background:' + esc(color[x.name] || '#444') + '"></i>'; }).join('') + '</div></button>';
+  }
+  h += '</div><div class="sheet" id="day"></div>';
+  $('view').innerHTML = h;
+  $('mp').onclick = function () { loading(); loadSched(addMonth(r.month, -1)); };
+  $('mn').onclick = function () { loading(); loadSched(addMonth(r.month, 1)); };
+  document.querySelectorAll('.cal .d').forEach(function (b) { b.onclick = function () { state.selDate = b.getAttribute('data-d'); renderSched(cache.sched); }; });
+  renderDay(r);
+}
+function renderDay(r) {
+  var ds = state.selDate, dow = ['일', '월', '화', '수', '목', '금', '토'][new Date(ds + 'T00:00:00').getDay()];
+  var its = r.items.filter(function (x) { return x.date === ds; }).sort(function (a, b) { return (a.start || '99').localeCompare(b.start || '99'); });
+  var h = '<div class="l1"><b style="font-size:16px">' + (+ds.slice(5, 7)) + '월 ' + (+ds.slice(8, 10)) + '일 (' + dow + ')' + (r.holidays[ds] ? ' <span class="pill miss">' + esc(r.holidays[ds]) + '</span>' : '') + '</b><button class="btn" id="addb">+ 근무 추가</button></div>';
+  h += '<div id="addf" class="edit hide"><select id="an">' + r.emps.map(function (e) { return '<option>' + esc(e.name) + '</option>'; }).join('') + '</select><input class="tm" id="as" placeholder="11:00"> ~ <input class="tm" id="ae" placeholder="13:00"><button class="btn" id="asave">저장</button></div>';
+  if (!its.length) h += '<div class="empty">이날은 근무가 없어요</div>';
+  its.forEach(function (x, i) {
+    h += '<div class="row" style="flex-wrap:wrap" data-i="' + i + '"><span><span class="nm">' + esc(x.name) + '</span> <span class="t">' + (x.start ? esc(x.start) + '–' + esc(x.end) : '<span style="color:var(--b)">휴무</span>') + '</span></span>';
+    h += '<span style="display:flex;gap:6px">' + (x.start ? '<button class="btn l" data-act="chg">변경</button><button class="btn r" data-act="off">휴무</button>' : '<button class="btn l" data-act="chg">근무로 되돌리기</button><button class="btn r" data-act="del">삭제</button>') + '</span>';
+    h += '<div class="edit hide" style="width:100%"><input class="tm" data-f="s" value="' + esc(x.start) + '" placeholder="11:00"> ~ <input class="tm" data-f="e" value="' + esc(x.end) + '" placeholder="13:00"><button class="btn" data-act="save">저장</button></div></div>';
+  });
+  h += '<div class="t" style="margin-top:8px">대타: 원래 직원을 "휴무" → "+ 근무 추가"에서 다른 직원 선택</div>';
+  $('day').innerHTML = h;
+  $('addb').onclick = function () { $('addf').classList.toggle('hide'); };
+  $('asave').onclick = function () { schedEdit({ op: 'add', date: ds, name: $('an').value, start: $('as').value, end: $('ae').value }, this); };
+  document.querySelectorAll('#day .row').forEach(function (el) {
+    var x = its[+el.getAttribute('data-i')];
+    el.querySelectorAll('button').forEach(function (b) {
+      b.onclick = function () {
+        var act = b.getAttribute('data-act');
+        if (act === 'chg') { el.querySelector('.edit').classList.toggle('hide'); return; }
+        if (act === 'off' && !confirm(x.name + ' 님 ' + dLabel(ds) + ' 휴무로 바꿀까요?')) return;
+        if (act === 'del' && !confirm('이 줄을 스케줄에서 지울까요?')) return;
+        var q = { op: act === 'save' ? 'update' : (act === 'off' ? 'off' : 'delete'), row: x.row, date: ds, name: x.name };
+        if (act === 'save') { q.start = el.querySelector('[data-f=s]').value; q.end = el.querySelector('[data-f=e]').value; }
+        schedEdit(q, b);
+      };
+    });
+  });
+}
+function schedEdit(q, b) {
+  q.a = 'adm_sched_edit'; if (b) b.disabled = true;
+  call(q).then(function (r) { if (!r.ok) { if (b) b.disabled = false; toast(r.msg); return; } toast(r.msg); renderSched(r); })
+    .catch(function (e) { if (b) b.disabled = false; if (e.message !== 'relogin') toast('연결이 불안정해요'); });
+}
+
+/* ④ 월 정산 */
+function loadPay(m) {
+  m = m || state.payMonth || addMonth(nowMonth(), -1); state.payMonth = m;
+  call({ a: 'adm_pay', month: m }).then(renderPay).catch(fail);
+}
+function renderPay(r) {
+  state.payMonth = r.month;
+  var h = '<h2><span>월 정산</span><span class="mnav"><button id="mp">‹</button><small>' + mLabel(r.month) + '</small><button id="mn">›</button></span></h2><div class="sub">3.3% 공제 후 실지급액</div><div class="card">';
+  if (!r.rows.length) h += '<div class="empty">정산할 직원이 없어요</div>';
+  r.rows.forEach(function (x, i) {
+    var info = [x.hours + 'h'];
+    if (x.payType === '실제 출퇴근') info.push('실제 출퇴근'); else info.push(won(x.rate) + '원');
+    if (x.fullAtt === true) info.push('만근'); if (x.weekly) info.push('주휴 ' + x.weekly + 'h'); if (x.lateCount) info.push('지각 ' + x.lateCount + '회');
+    if (x.otRec) info.push('초과 기록 ' + x.otRec);
+    h += '<div class="row" data-i="' + i + '"><div style="flex:1"><span class="nm">' + esc(x.name) + '</span><div class="t">' + esc(info.join(' · ')) + '</div>';
+    if (x.otOn && (x.otRec || x.otApproved)) h += '<div class="l2"><span class="t">초과 인정</span><input class="tm" value="' + esc(x.otApproved) + '" placeholder="0:00" style="width:74px;padding:5px"><button class="btn l" data-act="ot" style="padding:6px 10px">반영</button></div>';
+    x.notes.forEach(function (n) { h += '<div class="note">' + esc(n) + '</div>'; });
+    h += '</div><span class="money">' + won(x.net) + '</span></div>';
+  });
+  h += '<div class="tot"><span>실지급 합계</span><span>' + won(r.total) + '원</span></div></div>';
+  h += '<div style="display:flex;gap:8px"><button class="btn l" id="recalc" style="flex:1">다시 계산</button><button class="btn" id="totr" style="flex:1">이체 목록 보기 →</button></div>';
+  $('view').innerHTML = h;
+  $('mp').onclick = function () { loading(); loadPay(addMonth(r.month, -1)); };
+  $('mn').onclick = function () { loading(); loadPay(addMonth(r.month, 1)); };
+  $('recalc').onclick = function () { loading(); loadPay(r.month); };
+  $('totr').onclick = function () { state.trMonth = r.month; go('transfer'); };
+  document.querySelectorAll('[data-act=ot]').forEach(function (b) {
+    b.onclick = function () {
+      var row = b.closest('.row'), x = r.rows[+row.getAttribute('data-i')], v = row.querySelector('input').value.trim();
+      b.disabled = true;
+      call({ a: 'adm_ot', month: r.month, name: x.name, value: v }).then(function (res) { if (!res.ok) { b.disabled = false; toast(res.msg); return; } toast(res.msg); renderPay(res); })
+        .catch(function (e) { b.disabled = false; if (e.message !== 'relogin') toast('연결이 불안정해요'); });
+    };
+  });
+}
+
+/* ⑤ 이체 */
+function loadTransfer(m) {
+  m = m || state.trMonth || addMonth(nowMonth(), -1); state.trMonth = m;
+  call({ a: 'adm_transfer', month: m }).then(renderTransfer).catch(fail);
+}
+function copy(text, label) {
+  var done = function () { toast(label + ' 복사했어요'); };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, function () { fallback(); });
+  else fallback();
+  function fallback() { var t = document.createElement('textarea'); t.value = text; document.body.appendChild(t); t.select(); try { document.execCommand('copy'); done(); } catch (e) { toast('복사하지 못했어요'); } document.body.removeChild(t); }
+}
+function renderTransfer(r) {
+  state.trMonth = r.month;
+  var left = r.rows.filter(function (x) { return !x.done; });
+  var h = '<h2><span>이체</span><span class="mnav"><button id="mp">‹</button><small>' + mLabel(r.month) + '분</small><button id="mn">›</button></span></h2><div class="sub">복사 → 은행 앱에 붙여넣기 → 보낸 뒤 체크</div><div class="card">';
+  if (!r.rows.length) h += '<div class="empty">이체할 금액이 없어요</div>';
+  r.rows.forEach(function (x, i) {
+    h += '<div class="row" data-i="' + i + '"><div style="flex:1;min-width:0"><span class="nm">' + esc(x.name) + '</span> <button class="money" data-act="amt" style="margin-left:4px">' + won(x.net) + '원</button>';
+    h += x.no ? '<div class="acct">' + esc(x.bank) + ' ' + esc(x.no) + (x.holder && x.holder !== x.name ? ' (' + esc(x.holder) + ')' : '') + '</div>' : '<div class="note">⚠ 시트 개인정보 탭에 계좌 입력 필요</div>';
+    h += '</div><div style="display:flex;gap:8px;align-items:center">' + (x.no ? '<button class="btn l" data-act="cp" style="padding:6px 10px">복사</button>' : '') + '<button class="chk' + (x.done ? ' y' : '') + '" data-act="done" aria-label="이체 완료" aria-pressed="' + x.done + '"></button></div></div>';
+  });
+  h += '<div class="tot"><span>남은 이체</span><span>' + left.length + '건 · ' + won(left.reduce(function (t, x) { return t + x.net; }, 0)) + '원</span></div></div>';
+  h += '<div class="t" style="padding:0 4px">금액을 누르면 금액이, 복사를 누르면 계좌번호(숫자만)가 복사돼요</div>';
+  $('view').innerHTML = h;
+  $('mp').onclick = function () { loading(); loadTransfer(addMonth(r.month, -1)); };
+  $('mn').onclick = function () { loading(); loadTransfer(addMonth(r.month, 1)); };
+  document.querySelectorAll('#view .row').forEach(function (el) {
+    var x = r.rows[+el.getAttribute('data-i')];
+    el.querySelectorAll('button').forEach(function (b) {
+      b.onclick = function () {
+        var act = b.getAttribute('data-act');
+        if (act === 'cp') return copy(x.no.replace(/[^0-9]/g, ''), x.name + ' 계좌번호');
+        if (act === 'amt') return copy(String(x.net), x.name + ' 금액');
+        if (act === 'done') {
+          x.done = !x.done; b.classList.toggle('y', x.done); b.setAttribute('aria-pressed', x.done);
+          call({ a: 'adm_paid', month: r.month, name: x.name, done: x.done }).then(function (res) { toast(res.msg); renderTransfer(r); })
+            .catch(function (e) { x.done = !x.done; b.classList.toggle('y', x.done); if (e.message !== 'relogin') toast('연결이 불안정해요'); });
+        }
+      };
+    });
+  });
+}
+
+if (token) start(); else showLogin();
+</script>
+</body>
+</html>
