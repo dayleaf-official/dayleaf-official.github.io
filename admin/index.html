@@ -1,12 +1,17 @@
 <!doctype html>
 <html lang="ko">
 <head>
-  <link rel="apple-touch-icon" href="apple-touch-icon.jpg.jpg">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
 <title>DAY LEAF 관리자</title>
 <link rel="icon" href="../img/favicon.png">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="theme-color" content="#2F4A1C">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="관리자">
 <style>
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 :root{--g:#2F4A1C;--s:#5E8A35;--iv:#F7F4EC;--line:#E3DDCD;--b:#A64A38;--q:#6B7560}
@@ -72,6 +77,10 @@ input.tm{width:84px;text-align:center}
 .spin{display:inline-block;width:14px;height:14px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:r .7s linear infinite;vertical-align:-2px;margin-right:6px}
 @keyframes r{to{transform:rotate(360deg)}}
 .hide{display:none!important}
+
+.inst{margin:0 16px 12px;background:#2F4A1C;color:#fff;border-radius:16px;padding:12px 14px;font-size:13.5px;line-height:1.55;position:relative}
+.inst b{font-size:14.5px}.inst .x{position:absolute;right:8px;top:6px;color:#C9D8B3;font-size:18px;padding:4px 8px;background:none;border:0}
+.inst .go{margin-top:8px;background:#fff;color:#2F4A1C;border:0;border-radius:10px;padding:8px 12px;font-weight:800;font-family:inherit;font-size:13.5px}
 </style>
 </head>
 <body>
@@ -89,6 +98,7 @@ input.tm{width:84px;text-align:center}
   <div id="main" class="hide">
     <div class="top"><img src="../img/logo.png" alt="DAY LEAF">
       <div class="me"><button class="chip" id="refresh">새로고침</button><button class="chip" id="who"></button></div></div>
+    <div class="inst hide" id="inst"><button class="x" id="instx" aria-label="닫기">×</button><b>홈 화면에 추가하면 앱처럼 쓸 수 있어요</b><div id="instt"></div><button class="go hide" id="instgo">홈 화면에 추가</button></div>
     <div class="view" id="view"></div>
   </div>
 
@@ -185,9 +195,40 @@ function loadToday() {
       });
       h += '</div>';
     }
+    h += '<h2 style="margin-top:18px">공지 쓰기 <small>직원 앱에 보여요</small></h2><div class="card" style="padding:12px 14px"><input class="tx" id="ntitle" placeholder="제목" style="width:100%">' +
+      '<textarea class="tx" id="nbody" placeholder="내용" style="width:100%;height:90px;margin-top:8px;resize:vertical"></textarea>' +
+      '<label style="display:flex;align-items:center;gap:8px;margin-top:8px;font-size:13.5px;font-weight:700"><input type="checkbox" id="npin" style="width:18px;height:18px"> 맨 위에 고정</label>' +
+      '<div style="display:flex;gap:8px;margin-top:10px"><button class="btn" id="nsave">올리기</button><button class="btn l hide" id="ncancel">수정 취소</button></div></div><div class="card" id="nlist"><div class="loading"><span class="spin"></span>불러오는 중…</div></div>';
     $('view').innerHTML = h;
+    loadAdmNotices();
   }).catch(fail);
 }
+var editId = 0;
+function loadAdmNotices() { call({ a: 'adm_notices' }).then(renderAdmNotices).catch(function () { }); }
+function renderAdmNotices(r) {
+  var el = $('nlist'); if (!el) return;
+  el.innerHTML = r.items.length ? r.items.map(function (n, i) {
+    return '<div class="row" data-i="' + i + '"><div style="min-width:0"><span class="nm">' + esc(n.title) + '</span>' + (n.pin ? ' <span class="pill miss">고정</span>' : '') + '<div class="t">' + esc(n.date) + ' · ' + esc(n.author) + '</div></div>' +
+      '<span style="display:flex;gap:6px"><button class="btn l" data-act="ed" style="padding:6px 10px">수정</button><button class="btn r" data-act="del" style="padding:6px 10px">삭제</button></span></div>';
+  }).join('') : '<div class="empty">올린 공지가 없어요</div>';
+  el.querySelectorAll('.row').forEach(function (row) {
+    var n = r.items[+row.getAttribute('data-i')];
+    row.querySelector('[data-act=ed]').onclick = function () { editId = n.id; $('ntitle').value = n.title; $('nbody').value = n.body; $('npin').checked = n.pin; $('nsave').textContent = '수정 저장'; $('ncancel').classList.remove('hide'); $('ntitle').focus(); };
+    row.querySelector('[data-act=del]').onclick = function () {
+      if (!confirm('"' + n.title + '" 공지를 지울까요?')) return;
+      call({ a: 'adm_notice_del', id: n.id }).then(function (res) { toast(res.msg); if (res.ok) renderAdmNotices(res); });
+    };
+  });
+  $('ncancel').onclick = resetNoticeForm;
+  $('nsave').onclick = function () {
+    var t = $('ntitle').value.trim(); if (!t) { toast('제목을 적어 주세요'); return; }
+    var b = this; b.disabled = true;
+    call({ a: 'adm_notice_save', id: editId || '', title: t, body: $('nbody').value, pin: $('npin').checked }).then(function (res) {
+      b.disabled = false; toast(res.msg); if (res.ok) { resetNoticeForm(); renderAdmNotices(res); }
+    }).catch(function () { b.disabled = false; toast('연결이 불안정해요'); });
+  };
+}
+function resetNoticeForm() { editId = 0; $('ntitle').value = ''; $('nbody').value = ''; $('npin').checked = false; $('nsave').textContent = '올리기'; $('ncancel').classList.add('hide'); }
 
 /* ② 확인 필요 */
 var TYPE = { noout: ['퇴근 누락', 'miss'], noin: ['출근 누락', 'miss'], loc: ['위치 확인 필요', 'late'], none: ['출퇴근 기록 없음', 'wait'] };
@@ -429,6 +470,21 @@ function renderContract(r) {
 }
 
 if (token) start(); else showLogin();
+
+/* 홈 화면에 추가 안내 */
+(function () {
+  var standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  if (standalone || localStorage.getItem('dayleaf_inst_off')) return;
+  var ua = navigator.userAgent, el = document.getElementById('inst'), t = document.getElementById('instt'), go = document.getElementById('instgo'), ev = null;
+  if (/iPhone|iPad|iPod/.test(ua)) t.innerHTML = 'Safari 아래쪽 <b>공유 버튼(□↑)</b> → <b>홈 화면에 추가</b>를 누르세요.';
+  else if (/SamsungBrowser/.test(ua)) t.innerHTML = '오른쪽 아래 <b>메뉴(≡)</b> → <b>현재 페이지 추가</b> → <b>홈 화면</b>을 누르세요.';
+  else if (/Android/.test(ua)) t.innerHTML = '오른쪽 위 <b>메뉴(⋮)</b> → <b>홈 화면에 추가</b>를 누르세요.';
+  else t.innerHTML = '폰에서 열면 홈 화면에 아이콘으로 추가할 수 있어요.';
+  el.classList.remove('hide');
+  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); ev = e; go.classList.remove('hide'); });
+  go.onclick = function () { if (ev) { ev.prompt(); ev = null; go.classList.add('hide'); } };
+  document.getElementById('instx').onclick = function () { el.classList.add('hide'); localStorage.setItem('dayleaf_inst_off', '1'); };
+})();
 </script>
 </body>
 </html>
